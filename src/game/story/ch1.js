@@ -44,6 +44,20 @@ export default {
 @hide all
 `,
 
+  ch1_garret: `
+@bg map
+@show glenn right
+가렛：……여기까지다. 마을은 못 태우겠다.
+@show elwin left angry
+테오(angry)：방금까지 저놈들 편이었잖아.
+가렛：그랬지. 그래서 저놈들이 어디를 칠지 안다.
+@show serin farleft
+이솔：같이 가요. 지금은 한 사람이 아쉬워요.
+테오(angry)：허튼짓하면 가만 안 둬.
+가렛：앞은 내가 막지. 뒤를 봐라.
+@hide all
+`,
+
   ch1_surrender: `
 @bg map
 징발병[soldier]：그만… 창은 여기 두고 갈게.
@@ -125,6 +139,11 @@ export default {
 노인：네가 찾는 장교는 북쪽으로 갔다. 이 불을 끄러.
 @show serin farright
 이솔：제 스승님이에요. ……저도 같이 갈게요.
+@if alive:glenn
+@hide abbot
+@show glenn farleft
+가렛：갈 데라곤 북쪽뿐이다. 방패 하나는 들어 주지.
+@end
 @hide all
 @fadeout
 `,

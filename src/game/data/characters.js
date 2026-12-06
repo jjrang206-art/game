@@ -11,10 +11,10 @@ export const CHARACTERS = {
     items: ['rapier', 'vulnerary'],
   },
   glenn: {
-    name: '글렌', cls: 'cavalier', lv: 5, portrait: 'glenn', battle: 'glenn',
-    stats: { hp: 30, str: 10, mag: 0, skl: 9, spd: 7, lck: 5, def: 10, res: 3 },
+    name: '가렛', cls: 'knight', lv: 2, portrait: 'glenn', battle: 'doran',
+    stats: { hp: 24, str: 7, mag: 0, skl: 5, spd: 3, lck: 3, def: 8, res: 1 },
     growthMod: { str: -5, skl: -5, spd: -10, def: 5, res: -5 },
-    items: ['iron_lance', 'iron_sword'],
+    items: ['iron_lance', 'vulnerary'],
   },
   nora: {
     name: '노라', cls: 'hunter', lv: 2, portrait: 'nora', battle: 'nora',
@@ -26,7 +26,7 @@ export const CHARACTERS = {
     name: '이솔', cls: 'cleric', lv: 1, portrait: 'serin', battle: 'serin',
     stats: { hp: 17, str: 1, mag: 5, skl: 5, spd: 6, lck: 8, def: 1, res: 6 },
     growthMod: { mag: 5, res: 10, lck: 5 },
-    items: ['heal_staff', 'vulnerary'],
+    items: ['heal_staff', 'staff_light', 'vulnerary'],
   },
   doran: {
     name: '도란', cls: 'knight', lv: 4, portrait: 'doran', battle: 'doran',
@@ -56,6 +56,7 @@ export const CHARACTERS = {
 
 // 剧情人物显示名（脚本里说话人中文名 → id）
 export const SPEAKERS = {
+  '가렛': 'glenn',
   '테오': 'elwin', '이솔': 'serin', '니아': 'nia', '노인': 'abbot', '징발관': 'gord', '브란': 'hagen', '마을 사람': 'villager', '징발병': 'soldier',
   '艾尔文': 'elwin', '格伦': 'glenn', '诺拉': 'nora', '赛琳': 'serin', '多兰': 'doran', '希德': 'sid', '米拉': 'mira', '薇拉': 'vera',
   '艾德里克王': 'aldric', '国王': 'aldric', '瓦尔德': 'valder', '戈尔德': 'gord', '哈根': 'hagen', '摩根': 'morgan', '格里姆': 'grimm',

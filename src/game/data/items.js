@@ -37,6 +37,8 @@ export const ITEMS = {
   heal_staff:   { name: '치유 지팡이', type: 'staff', heal: 10, hit: 100, wt: 0, rng: [1, 3], price: 600, icon: 'staff_heal', desc: '3칸 안의 동료 HP를 10 + 마력만큼 회복.' },
   mend_staff:   { name: '회복 지팡이', type: 'staff', heal: 20, hit: 100, wt: 0, rng: [1, 1], price: 1000, icon: 'staff_mend', desc: '옆의 동료 HP를 20 + 마력만큼 회복.' },
   physic_staff: { name: '원격 지팡이', type: 'staff', heal: 10, hit: 100, wt: 0, rng: [1, 'mag'], price: 1800, icon: 'staff_physic', desc: '먼 곳의 동료 치료. 거리 1~마력의 절반, 회복 10 + 마력.' },
+  // 이솔의 약한 공격(시험값)
+  staff_light:  { name: '지팡이 빛', type: 'tome', magic: true, mt: -2, hit: 85, crit: 0, wt: 0, rng: [1, 2], lock: 'serin', price: 0, icon: 'staff_heal', spell: 'light', desc: '지팡이 끝의 빛. 약하지만 2칸까지 닿는다. 이솔 전용.' },
   // ---- 道具 ----
   vulnerary:    { name: '상처약', type: 'item', uses: 3, heal: 10, price: 300, icon: 'vulnerary', desc: 'HP를 10 회복. 3번 쓸 수 있다.' },
   elixir:       { name: '영약', type: 'item', uses: 2, heal: 99, price: 1500, icon: 'elixir', desc: 'HP를 모두 회복. 2번 쓸 수 있다.' },

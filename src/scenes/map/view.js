@@ -240,6 +240,8 @@ export class MapView {
     const fi = Math.floor(this.t / 8) % n;
     for (const k of set) {
       const { x, y } = typeof k === 'number' ? unkey(k) : k;
+      // 못 가는 지형(나무·집 등)은 어떤 범위 칸도 칠하지 않는다. 날아서 갈 수 있는 이동 칸만 예외
+      if (kind !== 'move' && this.state.terrainAt(x, y).cost.foot == null && !this.state.unitAt(x, y)) continue;
       const sx = x * TS - ox, sy = y * TS - oy;
       if (sx < -TS || sy < -TS || sx > VW || sy > VH) continue;
       if (hdMap(this.state.chapterId)) this.drawSoftCell(ctx, kind, sx, sy);

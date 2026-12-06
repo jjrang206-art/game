@@ -54,6 +54,7 @@ const CH1 = {
   events: [
     { id: 'start', on: 'start', script: 'ch1_start' },
     { id: 't2', on: 'turn', turn: 2, script: 'ch1_turn2' },
+    { id: 't3', on: 'turn', turn: 3, script: 'ch1_garret', effect: 'join:glenn:7,10' },
     { id: 'boss_elwin', on: 'combat', unit: 'gord', with: 'elwin', script: 'ch1_boss_elwin' },
     { id: 'boss', on: 'combat', unit: 'gord', script: 'ch1_boss' },
     { id: 'boss_death', on: 'death', unit: 'gord', script: 'ch1_boss_death' },

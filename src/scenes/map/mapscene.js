@@ -34,7 +34,7 @@ const ACTION_NAMES = {
 
 const TUTORIAL = {
   start: ['【안내】방향키나 마우스로 커서를 옮기고, 파란 아군을 고른 뒤 Z(또는 왼쪽 클릭)를 누르세요.', '파란 칸은 이동 범위, 빨간 칸은 공격 범위예요.'],
-  surrender: ['【안내】HP가 절반 이하인 적 옆에서 이솔은 "항복 받기"를 할 수 있어요. 테오는 못 해요.'],
+  surrender: ['【안내】HP가 절반 이하인 적 옆에서 동료는 "항복 받기"를 할 수 있어요. 테오는 못 해요.'],
   move: ['【안내】적 옆으로 가면 바로 때릴 적을 골라요. 그 밖에는 행동 메뉴가 떠요.', '이동한 뒤 행동하기 전에 X(또는 오른쪽 클릭)를 누르면 이동을 취소해요.'],
   forecast: ['【안내】전투 예측이에요. 피해, 명중, 치명, 두 번 공격(×2)과 반격을 보여 줘요.', '검은 도끼에, 도끼는 창에, 창은 검에 강해요. 유리한 쪽에 초록 화살표가 떠요.'],
   heal: ['【안내】이솔은 3칸 안의 동료를 지팡이로 치료해요. 치료해도 경험치를 얻어요.'],
@@ -159,6 +159,7 @@ export class MapScene {
           break;
         case 'recruit': {
           const u = ev.unit;
+          this.view.centerOn(u.x, u.y);
           this.notice = { lines: [`${u.name} 합류!`], t: 110, style: 'blue' };
           const a = this.animOf(u);
           for (let i = 0; i < 12; i++) { a.flash = (i % 4 < 2) ? 0.8 : 0; a.flashColor = '#a0d0ff'; yield 2; }
@@ -850,7 +851,7 @@ export class MapScene {
   arrive() {
     this.openActionMenu();
     const acts = this.state.actionsFor(this.sel);
-    if (this.mode === 'action' && acts.includes('attack') && !acts.includes('surrender')) {
+    if (this.mode === 'action' && acts.includes('attack') && !acts.includes('surrender') && !acts.includes('staff')) {
       this.beginAttack();
       this.autoAttack = true;
       this.notice = { lines: ['적을 누르면 공격해요. 다른 행동은 뒤로'], t: 120, style: 'dark' };

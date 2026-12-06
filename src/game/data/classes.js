@@ -49,13 +49,13 @@ export const CLASSES = {
     desc: '산의 사수. 원거리 전용, 비행 적에게 강하다.',
   },
   cleric: {
-    name: '치유사', moveType: 'foot', mov: 5, weapons: ['staff'], model: 'cleric',
+    name: '치유사', moveType: 'foot', mov: 5, weapons: ['staff', 'tome'], model: 'cleric',
     base: { hp: 16, str: 0, mag: 4, skl: 3, spd: 5, lck: 6, def: 1, res: 6 },
     growth: { hp: 50, str: 5, mag: 50, skl: 35, spd: 40, lck: 50, def: 10, res: 50 },
     caps: { hp: 50, str: 8, mag: 22, skl: 18, spd: 20, lck: 25, def: 12, res: 24 },
     favored: ['mag', 'spd', 'lck', 'res'], traits: ['prayer'],
     rec: ['mag', 'spd', 'hp', 'res'],
-    desc: '떠돌이 치유사. 공격 대신 동료를 치료한다.',
+    desc: '떠돌이 치유사. 동료를 치료하고, 공격은 약하다.',
   },
   knight: {
     name: '중갑기사', moveType: 'armor', mov: 4, weapons: ['lance'], model: 'knight',

@@ -406,8 +406,9 @@ export class BattleState {
 
   _effect(effect, extra) {
     for (const e of [].concat(effect)) {
-      const [k, v] = e.split(':');
+      const [k, v, at] = e.split(':');
       if (k === 'recruit') this.recruit(this.findUnit(v));
+      else if (k === 'join') this.join(v, ...at.split(',').map(Number));
       else if (k === 'free') this.freeCaged(v);
       else if (k === 'flag') this.flags[v] = true;
       else if (k === 'activate') this.units.forEach((o) => { if (o.ai && o.ai.group === v) o.provoked = true; });
@@ -424,6 +425,16 @@ export class BattleState {
     this.campaign.addRecruit(u.id, rosterFromUnit(u));
     this.push({ type: 'recruit', unit: u });
     this.invalidate();
+  }
+
+  // 지도에 없던 동료가 (x, y) 근처에 나타나 합류한다
+  join(id, x, y) {
+    if (this.units.some((u) => u.id === id)) return;
+    const t = this._freeNear(x, y, CHARACTERS[id].cls);
+    if (!t) return;
+    const u = makeChapterUnit({ char: id, team: 'ally', x: t.x, y: t.y }, this.difficulty);
+    this.units.push(u);
+    this.recruit(u);
   }
 
   freeCaged(id) {

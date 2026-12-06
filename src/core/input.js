@@ -38,7 +38,8 @@ export class Input {
     target.addEventListener('pointermove', (e) => this._move(e));
     target.addEventListener('pointerdown', (e) => this._pdown(e));
     target.addEventListener('pointerup', (e) => this._pup(e));
-    target.addEventListener('pointerleave', () => { this.mouse.inside = false; });
+    // 손가락은 뗄 때마다 leave가 바로 따라온다. 그때 inside를 지우면 다음 프레임에서 누름이 버려진다
+    target.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') this.mouse.inside = false; });
     target.addEventListener('wheel', (e) => { e.preventDefault(); this.mouse.wheel += Math.sign(e.deltaY); this.lastDevice = 'mouse'; }, { passive: false });
   }
 
