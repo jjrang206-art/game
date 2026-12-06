@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="description" content="마지막 등지기 데모">
+<title>마지막 등지기</title>
+<link rel="icon" href="assets/icon.png">
+<style>
+  :root { --bg: #07060b; --fg: #d8c089; }
+  html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
+  canvas#screen { display: block; position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; outline: none; }
+  #boot { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center;
+          color: var(--fg); font: 15px/1.6 "Malgun Gothic", sans-serif; letter-spacing: 2px; pointer-events: none; }
+  #boot small { color: #8a7a58; font-size: 12px; letter-spacing: 1px; }
+  #boot.err { color: #ff9a8a; }
+  /* 손가락으로 하는 기기에서만 보이는 버튼 */
+  #pad { position: fixed; right: max(2px, env(safe-area-inset-right)); top: 40%; transform: translateY(-50%); display: none; flex-direction: column; gap: 8px; }
+  #pad button { width: 46px; padding: 0; min-height: 44px; border: 1px solid #8a7a58; border-radius: 6px; background: rgba(12,10,16,.7);
+                color: #f0e0b8; font: 12px "Malgun Gothic", sans-serif; touch-action: none; user-select: none; }
+  #turn { position: fixed; top: 8px; left: 0; right: 0; display: none; text-align: center; color: var(--fg); font: 14px "Malgun Gothic", sans-serif; }
+  @media (pointer: coarse) { #pad { display: flex; } }
+  @media (pointer: coarse) and (orientation: portrait) { #turn { display: block; } }
+</style>
+</head>
+<body>
+<canvas id="screen" tabindex="0"></canvas>
+<div id="turn">휴대폰을 가로로 돌려 주세요</div>
+<div id="pad">
+  <button data-key="KeyC">정보</button>
+  <button data-key="KeyM">메뉴</button>
+  <button data-key="KeyX">뒤로</button>
+</div>
+<script>
+  for (const b of document.querySelectorAll('#pad button')) {
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { code: b.dataset.key }));
+    });
+  }
+</script>
+<div id="boot">불러오는 중……<small>마지막 등지기</small></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
