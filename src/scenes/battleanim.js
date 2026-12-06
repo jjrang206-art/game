@@ -29,10 +29,43 @@ for (const [n, ax, feet] of [['ready', 435, [[283, 715, 101], [592, 731, 51]]], 
 }
 const HERO_SCALE = 0.1;
 // 도적 그림은 원래 오른쪽을 본다 (battle1: 검사 .62, 도적 .55 비율 유지)
-for (const [n, ax, feet] of [['ready', 297, [[100, 931, 103], [494, 849, 162]]], ['hurt', 262, [[69, 894, 102], [456, 809, 167]]]]) {
-  const img = new Image(); img.src = `hero/bandit_${n}.png`; HERO['bandit_' + n] = { img, ax, feet, facesRight: true, scale: 0.0836 };
+for (const [n, ax, feet] of [['ready', 297, [[100, 931, 103], [494, 849, 162]]], ['hurt', 262, [[69, 894, 102], [456, 809, 167]]],
+  ['windup', 302, [[136, 1011, 146], [441, 941, 161]]], ['strike', 395, [[106, 991, 150], [685, 832, 185]]]]) {
+  const img = new Image(); img.src = `hero/bandit_${n}.png`; HERO['bandit_' + n] = { img, ax, feet, facesRight: true, scale: n === 'strike' ? 0.066 : n === 'windup' ? 0.078 : 0.0836 };
+}
+// 가렛·이솔: 로컬 ComfyUI 전신 그림(tools/art/gen_fullbody.py, cut_chars.py가 발·기준점을 찾음). 발은 하나만 둔다.
+const NEWCHAR = {
+  garret: { scale: 0.075, frames: { ready: [307, 993], windup: [304, 983], strike: [293, 846], hurt: [507, 968] } },
+  spearman: { scale: 0.085, frames: { ready: [296, 962], windup: [295, 929], strike: [181, 877], hurt: [291, 927] } },
+  chief: { scale: 0.09, frames: { ready: [260, 959], windup: [282, 954], strike: [204, 838], hurt: [285, 907] } },
+  bowman: { scale: 0.085, frames: { ready: [266, 971], windup: [250, 1006], strike: [220, 962], hurt: [313, 912] } },
+  hero: { scale: 0.082, frames: { hurt: [529, 942] } },
+  isol: { scale: 0.07, frames: { ready: [194, 975], cast: [168, 1001], hurt: [370, 964] } },
+};
+for (const [set, { scale, frames }] of Object.entries(NEWCHAR)) {
+  for (const [n, [ax, fy]] of Object.entries(frames)) {
+    const img = new Image(); img.src = `hero/${set}_${n}.png`;
+    HERO[`${set}_${n}`] = { img, ax, feet: [[ax, fy, 90]], facesRight: true, scale };
+  }
 }
 const OUR_BG = new Image(); OUR_BG.src = 'hero/bg.jpg';
+
+// 새 그림이 있는 인물: 테오 = 검사, 이름 없는 전사(징발병) = 도적. 나머지는 옛 도트.
+function newArt(u) {
+  if (u.battle === 'elwin') return 'hero';
+  if (u.id === 'glenn') return 'garret';
+  if (u.team === 'enemy' && u.cls === 'archer' && !u.boss) return 'bowman';
+  if (u.id === 'gord') return 'chief';
+  if (u.team === 'enemy' && u.cls === 'soldier' && !u.boss) return 'spearman';
+  if (u.id === 'serin') return 'isol';
+  if (u.team === 'enemy' && u.cls === 'fighter' && !u.boss) return 'bandit';
+  return null;
+}
+const NEW_IDLE = { hero: 'hero_ready', bandit: 'bandit_ready', garret: 'garret_ready', spearman: 'spearman_ready', chief: 'chief_ready', bowman: 'bowman_ready', isol: 'isol_ready' };
+const NEW_HURT = { hero: 'hero_hurt', bandit: 'bandit_hurt', garret: 'garret_hurt', spearman: 'spearman_hurt', chief: 'chief_hurt', bowman: 'bowman_hurt', isol: 'isol_hurt' };
+// 새 그림 인물의 제자리 공격(찌르기·시전): 치켜듦 → 내지름
+const NEW_ATK = { garret: ['garret_windup', 'garret_strike'], bowman: ['bowman_windup', 'bowman_strike'], isol: ['isol_cast', 'isol_cast'] };
+const OLD_INFO = { garret: 'doran', spearman: 'soldier', chief: 'gord', bowman: 'archer', isol: 'serin' };      // 공격 방식(근접·마법 등)은 옛 세트 설정을 따른다
 
 const GROUND = 108;
 const LX = 96, RX = 224;
@@ -64,7 +97,7 @@ function ellipseShadow(ctx, x, y, rx, ry, alpha) {
 
 function footShadows(ctx, scene, S) {
   let frame = S.frameName;
-  if (!frame) { const idle = scene.animList(S.set, 'idle'); frame = idle && idle[0][0]; }
+  if (!frame) { const idle = scene.animList(S.set, 'idle'); frame = idle ? idle[0][0] : NEW_IDLE[S.set]; }
   const art = HERO[frame];
   if (!art || !art.img.width || S.alpha <= 0) return;
   const s = art.scale || HERO_SCALE, flip = (art.facesRight ? S.right : !S.right) ? -1 : 1;
@@ -100,7 +133,7 @@ export class BattleAnimScene {
       S.flash = 0;
       S.alpha = 1;
       S.shake = 0;
-      S.set = S.u.battle || 'soldier';
+      S.set = newArt(S.u) || S.u.battle || 'soldier';
     }
     this.dist = res.fc.dist;
     this.kind = terrainKind(this.state, def);
@@ -124,7 +157,7 @@ export class BattleAnimScene {
   }
 
   meta() { return sheets.battle_units && sheets.battle_units.meta; }
-  setInfo(set) { const m = this.meta(); return (m && m.sets && m.sets[set]) || { dash: true, type: 'melee' }; }
+  setInfo(set) { const m = this.meta(); return (m && m.sets && m.sets[OLD_INFO[set] || set]) || { dash: true, type: 'melee' }; }
   hasAnim(set, anim) { const m = this.meta(); return !!(m && m.anims && m.anims[`${set}_${anim}`]); }
   animList(set, anim) { const m = this.meta(); return (m && m.anims && m.anims[`${set}_${anim}`]) || null; }
   eventIdx(set, anim, key) { const m = this.meta(); const e = m && m.events && m.events[`${set}_${anim}`]; return e && e[key] != null ? e[key] : null; }
@@ -137,6 +170,14 @@ export class BattleAnimScene {
   *playAnim(S, anim, onEvent, evKey) {
     const list = this.animList(S.set, anim) || this.animList(S.set, 'attack') || null;
     S.anim = anim;
+    if (!list && NEW_ATK[S.set]) {
+      const [wind, hit] = NEW_ATK[S.set];
+      S.frameName = wind; yield* this.waitF(12);
+      S.frameName = hit; if (onEvent) yield* onEvent();
+      yield* this.waitF(10);
+      S.frameName = null; S.anim = 'idle';
+      return;
+    }
     if (!list) {
       // 无素材：简单的前冲动作
       for (let i = 0; i < 6; i++) { S.off += (S.right ? -2 : 2); yield; }
@@ -183,12 +224,14 @@ export class BattleAnimScene {
   }
 
   *strike(S, T, st) {
-    if (S.set === 'hero' && S.right && st.hit && this.dist < 2) { this.ground = GROUND; yield* heroFx.heroStrike(this, S, T, st); return; }
+    if ((S.set === 'hero' || S.set === 'bandit' || S.set === 'garret' || S.set === 'spearman' || S.set === 'chief') && this.dist < 2) { this.ground = GROUND; yield* heroFx.heroStrike(this, S, T, st); return; }
     const info = this.setInfo(S.set);
     const w = S.fc.weapon ? ITEMS[S.fc.weapon] : null;
     const ranged = this.dist >= 2;
     let anim = st.crit && this.hasAnim(S.set, 'crit') ? 'crit' : 'attack';
-    if (ranged && info.type === 'melee' && this.hasAnim(S.set, 'ranged')) anim = 'ranged';
+    // 창·긴 칼은 2칸에서도 던지지 않고 제자리에서 길게 찌른다(투창·손도끼만 던진다)
+    const reach = ranged && !!(w && w.reach);
+    if (ranged && !reach && info.type === 'melee' && this.hasAnim(S.set, 'ranged')) anim = 'ranged';
     const dir = S.right ? -1 : 1;
     const doDash = info.dash !== false && info.type === 'melee' && !ranged;
     const dashTo = doDash ? (T.baseX - S.baseX) - dir * (S.set === 'hero' ? 54 : 40) : 0;
@@ -204,8 +247,9 @@ export class BattleAnimScene {
     }
     const wtype = w ? w.type : 'sword';
     const self = this;
+    const throwNew = ranged && !reach && S.set in NEW_IDLE && info.type === 'melee' && wtype !== 'tome' && wtype !== 'staff';      // 새 그림(검사·도적)의 투척은 투사체만 날린다
     const impact = function* () {
-      if (info.type === 'bow' || anim === 'ranged') {
+      if (info.type === 'bow' || anim === 'ranged' || throwNew) {
         audio.sfx(info.type === 'bow' ? 'bow' : 'throw');
         const proj = info.type === 'bow' ? 'arrow' : (info.ranged || (wtype === 'axe' ? 'handaxe' : 'javelin'));
         yield* self.projectile(S, T, proj);
@@ -281,7 +325,7 @@ export class BattleAnimScene {
     for (let i = 0; i < 10; i++) {
       T.flash = i % 4 < 2 ? 0.9 : 0;
       T.shake = (i % 2 ? 2 : -2) * (st.crit ? 2 : 1);
-      if (hurt && i < 6) T.frameName = hurt[0][0];
+      if (i < 6) T.frameName = hurt ? hurt[0][0] : NEW_HURT[T.set] || null;
       if (T.shownHp > target) T.shownHp -= 1;
       yield* this.waitF(1);
     }
@@ -334,7 +378,8 @@ export class BattleAnimScene {
     let frame = S.frameName;
     if (!frame) {
       const idle = this.animList(S.set, 'idle');
-      if (idle) {
+      if (!idle) frame = NEW_IDLE[S.set];
+      else {
         let tot = 0; for (const [, d] of idle) tot += d;
         let m = this.t % tot; frame = idle[0][0];
         for (const [f, d] of idle) { if (m < d) { frame = f; break; } m -= d; }
@@ -450,7 +495,7 @@ export class BattleAnimScene {
     ctx.save();
     ctx.translate(sx, sy);
     const hf = this.hfx;
-    const ourBg = this.sides.att.set === 'hero' || this.sides.def.set === 'hero';
+    const ourBg = [this.sides.att.set, this.sides.def.set].some((n) => n in NEW_IDLE);
     if (hf || ourBg) { ctx.beginPath(); ctx.rect(0, 0, W, 124); ctx.clip(); }
     if (hf) heroFx.camera(ctx, hf);
     const bgs = sheets.battle_bg;

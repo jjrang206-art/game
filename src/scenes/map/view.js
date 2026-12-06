@@ -137,6 +137,8 @@ export class MapView {
   }
 
   screenOf(tx, ty) { return { x: (tx * TS - Math.round(this.cam.x)) * Z, y: (ty * TS - Math.round(this.cam.y)) * Z }; }
+  // 지도가 다 움직인 뒤의 화면 위치(메뉴 자리를 미리 정할 때)
+  screenOfFinal(tx, ty) { return { x: (tx * TS - Math.round(this.camTarget.x)) * Z, y: (ty * TS - Math.round(this.camTarget.y)) * Z }; }
   tileAt(sx, sy) { return { x: Math.floor((sx / Z + Math.round(this.cam.x)) / TS), y: Math.floor((sy / Z + Math.round(this.cam.y)) / TS) }; }
 
   addFloater(tx, ty, text, color = '#ffffff', life = 60) {

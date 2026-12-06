@@ -195,7 +195,7 @@ export function drawExpBar(ctx, name, exp, t) {
 }
 
 // 升级窗口
-export function drawLevelUp(ctx, u, before, gains, shown, t) {
+export function drawLevelUp(ctx, u, before, gains, shown, t, allocated = false) {
   const w = 216, h = 118, x = (W - w) / 2, y = 22;
   drawWindow(ctx, x, y, w, h, 'blue');
   drawMini(ctx, faceOf(u), x + 8, y + 8);
@@ -215,7 +215,7 @@ export function drawLevelUp(ctx, u, before, gains, shown, t) {
       drawText(ctx, '+' + g, xx + 72, yy - Math.round(bounce), '#80ff80', { shadow: '#000' });
     }
   });
-  if (shown >= 8) drawText(ctx, `능력 점수 +${R.POINTS_PER_LEVEL} (부대→능력 분배)`, x + w / 2, y + h - 14, '#f8d878', { align: 'center', shadow: '#000' });
+  if (shown >= 8 && allocated) drawText(ctx, '잠재력 배분 포함', x + w / 2, y + h - 13, '#f8d878', { align: 'center', shadow: '#000' });
 }
 
 // 小提示窗（获得物品、增援等）：y 为数字时固定位置；传 avoid（矩形数组）时自动选上方或下方不遮挡的位置

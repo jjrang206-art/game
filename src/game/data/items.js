@@ -8,17 +8,17 @@ export const WEAPON_TYPES = { sword: '검', lance: '창', axe: '도끼', bow: '�
 export const ITEMS = {
   // ---- 剑 ----
   iron_sword:   { name: '철검', type: 'sword', mt: 5, hit: 90, crit: 0, wt: 5, rng: [1, 1], price: 460, icon: 'sword_iron', desc: '쇠로 만든 검. 가볍고 다루기 쉽다.' },
-  steel_sword:  { name: '강철검', type: 'sword', mt: 8, hit: 75, crit: 0, wt: 10, rng: [1, 1], price: 800, icon: 'sword_steel', desc: '강철 검. 세지만 무겁다.' },
+  steel_sword:  { name: '강철검', type: 'sword', mt: 8, hit: 75, crit: 0, wt: 10, rng: [1, 2], reach: true, price: 800, icon: 'sword_steel', desc: '강철 검. 세지만 무겁다. 길어서 2칸까지 닿는다.' },
   killer_sword: { name: '살수검', type: 'sword', mt: 7, hit: 75, crit: 30, wt: 7, rng: [1, 1], price: 1300, icon: 'sword_killer', desc: '급소를 노리기 쉬운 검. 필살률이 높다.' },
-  silver_sword: { name: '은검', type: 'sword', mt: 12, hit: 80, crit: 0, wt: 8, rng: [1, 1], price: 1800, icon: 'sword_silver', desc: '은으로 벼린 명검.' },
+  silver_sword: { name: '은검', type: 'sword', mt: 12, hit: 80, crit: 0, wt: 8, rng: [1, 2], reach: true, price: 1800, icon: 'sword_silver', desc: '은으로 벼린 명검. 길어서 2칸까지 닿는다.' },
   rapier:       { name: '대장간의 검', type: 'sword', mt: 6, hit: 95, crit: 10, wt: 3, rng: [1, 1], eff: ['armor', 'horse'], lock: 'elwin', price: 0, icon: 'sword_rapier', desc: '테오가 직접 두드려 만든 검. 중갑과 기병에 강하다. 테오 전용.' },
   holy_sword:   { name: '백록 성검', type: 'sword', mt: 13, hit: 90, crit: 10, wt: 6, rng: [1, 1], eff: ['armor', 'horse'], lock: 'elwin', bonus: { def: 3, res: 3 }, price: 0, icon: 'sword_holy', desc: '건국왕의 검. 들면 방어·마법방어 +3. 엘윈 전용.' },
   // ---- 枪 ----
-  iron_lance:   { name: '철창', type: 'lance', mt: 7, hit: 80, crit: 0, wt: 8, rng: [1, 1], price: 560, icon: 'lance_iron', desc: '쇠로 만든 긴 창.' },
-  steel_lance:  { name: '강철창', type: 'lance', mt: 10, hit: 70, crit: 0, wt: 13, rng: [1, 1], price: 900, icon: 'lance_steel', desc: '강철 창. 세지만 무겁다.' },
+  iron_lance:   { name: '철창', type: 'lance', mt: 7, hit: 80, crit: 0, wt: 8, rng: [1, 2], reach: true, price: 560, icon: 'lance_iron', desc: '쇠로 만든 긴 창. 2칸까지 닿는다.' },
+  steel_lance:  { name: '강철창', type: 'lance', mt: 10, hit: 70, crit: 0, wt: 13, rng: [1, 2], reach: true, price: 900, icon: 'lance_steel', desc: '강철 창. 세지만 무겁다. 2칸까지 닿는다.' },
   javelin:      { name: '투창', type: 'lance', mt: 6, hit: 65, crit: 0, wt: 11, rng: [1, 2], price: 700, icon: 'lance_javelin', desc: '던질 수 있는 짧은 창. 거리 1~2.' },
-  horseslayer:  { name: '참마창', type: 'lance', mt: 7, hit: 70, crit: 0, wt: 13, rng: [1, 1], eff: ['horse'], price: 1100, icon: 'lance_horseslayer', desc: '기병에게 강한 긴 창.' },
-  silver_lance: { name: '은창', type: 'lance', mt: 14, hit: 75, crit: 0, wt: 10, rng: [1, 1], price: 2000, icon: 'lance_silver', desc: '은으로 벼린 명창.' },
+  horseslayer:  { name: '참마창', type: 'lance', mt: 7, hit: 70, crit: 0, wt: 13, rng: [1, 2], reach: true, eff: ['horse'], price: 1100, icon: 'lance_horseslayer', desc: '기병에게 강한 긴 창. 2칸까지 닿는다.' },
+  silver_lance: { name: '은창', type: 'lance', mt: 14, hit: 75, crit: 0, wt: 10, rng: [1, 2], reach: true, price: 2000, icon: 'lance_silver', desc: '은으로 벼린 명창. 2칸까지 닿는다.' },
   // ---- 斧 ----
   iron_axe:     { name: '철도끼', type: 'axe', mt: 8, hit: 75, crit: 0, wt: 10, rng: [1, 1], price: 400, icon: 'axe_iron', desc: '쇠로 만든 도끼.' },
   steel_axe:    { name: '강철도끼', type: 'axe', mt: 11, hit: 65, crit: 0, wt: 15, rng: [1, 1], price: 700, icon: 'axe_steel', desc: '강철 도끼. 세지만 무겁다.' },

@@ -5,7 +5,7 @@ const KEYMAP = {
   KeyZ: 'confirm', Enter: 'confirm', NumpadEnter: 'confirm', Space: 'confirm',
   KeyX: 'cancel', Escape: 'cancel', Backspace: 'cancel',
   KeyC: 'info', KeyI: 'info',
-  Tab: 'next', KeyQ: 'next',
+  Tab: 'next', KeyQ: 'next', Delete: 'next',
   KeyR: 'threat',
   KeyM: 'menu',
   ShiftLeft: 'fast', ShiftRight: 'fast', KeyF: 'fast', ControlLeft: 'fast', ControlRight: 'fast',

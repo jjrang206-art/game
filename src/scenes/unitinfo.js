@@ -22,7 +22,13 @@ export class UnitInfoScene {
     this.u = u;
     this.opts = opts;
     this.page = 0;
-    this.alloc = null;   // {pending, row}
+    this.alloc = opts.startAlloc ? { pending: {}, row: 0 } : null;   // {pending, row}. startAlloc: 레벨업 직후 배분 전용
+  }
+
+  // 배분 화면을 끝낸다. 레벨업 직후 배분 전용이면 이 화면도 닫는다
+  endAlloc(game) {
+    this.alloc = null;
+    if (this.opts.startAlloc) { game.remove(this); if (this.opts.onClose) this.opts.onClose(); }
   }
 
   canAlloc() { return this.u.team === 'player' && !this.u.escort && (this.u.points || 0) > 0; }
@@ -92,17 +98,17 @@ export class UnitInfoScene {
         R.applyAlloc(u, A.pending);
         audio.sfx('levelup');
         game.showToast(`${u.name}의 능력이 올랐다`);
-        this.alloc = null;
         if (this.opts.onChange) this.opts.onChange(u);
-      } else if (k === 2) { this.alloc = null; audio.sfx('cancel'); }
+        this.endAlloc(game);
+      } else if (k === 2) { audio.sfx('cancel'); this.endAlloc(game); }
     };
     if (input.confirm() || (input.click() && hover >= ALLOC_ROWS.length)) {
       if (A.row >= ALLOC_ROWS.length) act(A.row);
       else inc();
     }
     if (input.cancel()) {
-      if (Object.keys(A.pending).length) game.push(new ConfirmDialog('이번 배분을 그만둘까요?', (yes) => { if (yes) this.alloc = null; }));
-      else { this.alloc = null; audio.sfx('cancel'); }
+      if (Object.keys(A.pending).length) game.push(new ConfirmDialog('이번 배분을 그만둘까요?', (yes) => { if (yes) this.endAlloc(game); }));
+      else { audio.sfx('cancel'); this.endAlloc(game); }
     }
   }
 

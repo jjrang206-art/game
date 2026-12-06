@@ -6,6 +6,7 @@ import { TaskRunner } from '../../core/tasks.js';
 import { settings, speedMul } from '../../core/settings.js';
 import { audio } from '../../core/audio.js';
 import { ListMenu } from '../../ui/menu.js';
+import { IconMenu } from '../../ui/iconmenu.js';
 import { MapView, TS } from './view.js';
 import * as HUD from './hud.js';
 import { key, unkey, pathTo, stoppable, tilesInRange } from '../../game/pathfind.js';
@@ -32,6 +33,13 @@ const ACTION_NAMES = {
   item: '물품', trade: '교환', supply: '수송대', wait: '대기',
 };
 
+// 행동 아이콘(임시 그림): icon = 아이콘 시트 이름, glyph = 직접 그린 그림(ui/iconmenu.js)
+const ACTION_LOOK = {
+  attack: { glyph: 'attack' }, staff: { icon: 'staff_heal' }, item: { glyph: 'item' }, supply: { glyph: 'supply' },
+  chest: { icon: 'chest_key' }, door: { icon: 'door_key' }, seize: { icon: 'crown' },
+  wait: { glyph: 'wait' }, surrender: { glyph: 'surrender' }, visit: { glyph: 'visit' }, trade: { glyph: 'trade' }, escape: { glyph: 'escape' }, talk: { glyph: 'talk' },
+};
+
 const TUTORIAL = {
   start: ['【안내】방향키나 마우스로 커서를 옮기고, 파란 아군을 고른 뒤 Z(또는 왼쪽 클릭)를 누르세요.', '파란 칸은 이동 범위, 빨간 칸은 공격 범위예요.'],
   surrender: ['【안내】HP가 절반 이하인 적 옆에서 동료는 "항복 받기"를 할 수 있어요. 테오는 못 해요.'],
@@ -42,7 +50,7 @@ const TUTORIAL = {
   endturn: ['【안내】모두 행동하면 턴이 저절로 끝나요.', 'E를 누르거나 지도 메뉴의 "턴 끝내기"로도 끝낼 수 있어요.'],
   village: ['【안내】집 앞의 노란 칸에서 "방문"을 고르면 물품을 얻고 주민을 지켜요.', '방문하지 않은 마을은 적이 불태워요!'],
   talk: ['【안내】머리 위에 말풍선이 뜨면 정해진 인물로 "대화"해 보세요. 동료가 될 수도 있어요.'],
-  levelup: ['【안내】레벨이 오르면 무작위 성장에 더해 능력 점수 2점을 얻어요.', '지도 메뉴나 출전 준비의 "부대 → 능력 분배"에서 나눠 주세요.'],
+  levelup: ['【안내】레벨이 오르면 무작위 성장에 더해 잠재력 2점을 얻어요.', '곧바로 "추천 배분"이나 "직접 배분"을 고르게 돼요.'],
 };
 
 export class MapScene {
@@ -366,26 +374,49 @@ export class MapScene {
     this.expBar = null;
   }
 
+  // 레벨업: 먼저 배분을 고르게 하고, 고른 뒤에 랜덤 성장과 배분 결과를 한 화면에 보여 준다
   *levelUpSeq(u, before, gains) {
     audio.sfx('levelup');
-    this.levelUp = { u, before: { ...before }, gains, shown: 0, t: 0 };
-    const temp = { ...u, ...before };
-    this.levelUp.before = { ...before, name: u.name };
-    // 以升级后等级显示
-    this.levelUp.uDisp = { ...u };
-    yield* this.wait(40);
+    if (this.campaign && !this.campaign.tutorial.levelup) { this.tutorial('levelup'); yield () => this.game.top() === this; }
     const keys = ['hp', 'str', 'mag', 'skl', 'spd', 'lck', 'def', 'res'];
+    const mid = { mhp: u.mhp, str: u.str, mag: u.mag, skl: u.skl, spd: u.spd, lck: u.lck, def: u.def, res: u.res };
+    yield* this.allocSeq(u);
+    const all = { ...gains };
+    let allocated = false;
+    for (const k of keys) {
+      const d = (k === 'hp' ? u.mhp : u[k]) - (k === 'hp' ? mid.mhp : mid[k]);
+      if (d) { all[k] = (all[k] || 0) + d; allocated = true; }
+    }
+    this.levelUp = { u, before: { ...before, name: u.name }, gains: all, allocated, shown: 0, t: 0, uDisp: { ...u } };
+    yield* this.wait(30);
     for (let i = 0; i < keys.length; i++) {
       this.levelUp.shown = i + 1;
-      if (gains[keys[i]]) { audio.sfx('statup'); yield* this.wait(10); } else yield 2;
+      if (all[keys[i]]) { audio.sfx('statup'); yield* this.wait(10); } else yield 2;
     }
     yield* this.wait(50);
-    // 等待确认
+    // 확인을 기다린다
     let t = 0;
     while (t++ < 240 && !(this.game.input.confirm() || this.game.input.click() || this.fastNow())) { this.levelUp.t = t; yield; }
     this.levelUp = null;
-    void temp;
-    if (this.campaign && !this.campaign.tutorial.levelup) this.tutorial('levelup');
+  }
+
+  // 레벨업 직후 잠재력 배분을 고르게 한다. 나눌 수 있는 능력이 남아 있으면 건너뛸 수 없다
+  *allocSeq(u) {
+    if (u.team !== 'player' || u.escort || u.dead) return;
+    while ((u.points || 0) > 0 && Object.keys(R.recommendAlloc(u)).length) {
+      let pick = null;
+      this.game.push(new ConfirmDialog(`${u.name} 레벨 ${u.lv}! 잠재력 ${u.points}점을 어떻게 나눌까요?`, (v) => { pick = v ? 'rec' : 'self'; }, { yes: '추천 배분', no: '직접 배분', defaultNo: false }));
+      yield () => pick;
+      if (pick === 'rec') {
+        R.applyAlloc(u, R.recommendAlloc(u));
+        audio.sfx('levelup');
+        this.game.showToast(`${u.name}의 능력이 올랐다`);
+      } else {
+        let closed = false;
+        this.game.push(new UnitInfoScene(u, { state: this.state, startAlloc: true, onClose: () => { closed = true; } }));
+        yield () => closed;
+      }
+    }
   }
 
   // ---------------------------------------------------------------- 我方行动执行
@@ -632,6 +663,7 @@ export class MapScene {
 
   selectUnit(u) {
     const s = this.state;
+    this.view.centerOn(u.x, u.y);
     this.sel = u;
     this.origin = { x: u.x, y: u.y };
     this.range = s.moveRangeOf(u);
@@ -735,16 +767,7 @@ export class MapScene {
       if (u) { audio.sfx('confirm'); this.game.push(new UnitInfoScene(u, { state: s })); }
       return;
     }
-    if (input.pressed('next')) {
-      const list = s.living('player').filter((x) => !x.acted);
-      if (list.length) {
-        const i = (list.findIndex((x) => x.x === c.x && x.y === c.y) + 1) % list.length;
-        this.view.cursor = { x: list[i].x, y: list[i].y };
-        this.view.follow(list[i].x, list[i].y, 3);
-        audio.sfx('cursor');
-      }
-      return;
-    }
+    if (input.pressed('next')) { this.cursorToNextUnit(); return; }
     if (input.pressed('menu')) { this.openMapMenu(); return; }
     if (input.pressed('end')) { this.askEndTurn(); return; }
     if (input.confirm() || (input.click() && input.mouse.inside)) {
@@ -761,6 +784,23 @@ export class MapScene {
     }
     if (input.cancel()) {
       if (this.unitRangeSet && this.unitRangeSet.size) { this.unitRangeSet.clear(); this.rebuildUnitRange(); audio.sfx('cancel'); }
+      else this.cursorToNextUnit();
+    }
+  }
+
+  // 아직 안 움직인 아군 중 합류 순서로 다음 인물에게 커서를 옮긴다(지금 칸의 인물이 끝났어도 그 다음부터)
+  cursorToNextUnit() {
+    const c = this.view.cursor;
+    const all = this.state.living('player');
+    if (!all.some((x) => !x.acted)) return;
+    const at = all.findIndex((x) => x.x === c.x && x.y === c.y);
+    for (let k = 1; k <= all.length; k++) {
+      const n = all[(at + k) % all.length];
+      if (n.acted) continue;
+      this.view.cursor = { x: n.x, y: n.y };
+      this.view.centerOn(n.x, n.y);
+      audio.sfx('cursor');
+      return;
     }
   }
 
@@ -865,10 +905,9 @@ export class MapScene {
     this.clearOverlays();
     const acts = s.actionsFor(u);
     if (u.lord && !acts.includes('supply')) acts.splice(acts.indexOf('item') >= 0 ? acts.indexOf('item') + 1 : acts.length - 1, 0, 'supply');
-    const items = acts.map((a) => ({ label: ACTION_NAMES[a], value: a }));
+    const items = acts.map((a) => ({ label: ACTION_NAMES[a], value: a, ...ACTION_LOOK[a] }));
     const sp = this.view.screenOf(u.x, u.y);
-    const right = sp.x < W / 2;
-    this.menu = new ListMenu(items, { x: right ? W - 76 : 6, y: 6, w: 70, visible: items.length, rowH: 14, padY: 4 });
+    this.menu = new IconMenu(items, () => this.view.screenOf(u.x, u.y), this.view.screenOf(u.x + 1, u.y).x - sp.x, (dx, dy) => !!s.unitAt(u.x + dx, u.y + dy), { finalPos: this.view.screenOfFinal(u.x, u.y) });
     this.mode = 'action';
     const talk = s.talkTargets(u);
     this.talkMarks = new Set(talk.map((t) => t.uid));
@@ -942,7 +981,7 @@ export class MapScene {
     });
     const eq = R.equipIndex(u);
     this.menu = new ListMenu(items, {
-      x: this.view.screenOf(u.x, u.y).x < W / 2 ? W - 186 : 6, y: 6, w: 180, visible: items.length, title: '무기 선택',
+      x: 0, y: 0, w: 180, visible: items.length, title: '무기 선택',
       index: Math.max(0, items.findIndex((i) => i.value === eq)),
       drawItem: (ctx, it, x, y, sel) => {
         HUD.drawIcon(ctx, it.icon, x - 2, y - 2);
@@ -950,7 +989,17 @@ export class MapScene {
         drawText(ctx, it.right, x + 124, y, '#f8e8b0', { align: 'right', shadow: '#000' });
       },
     });
+    this.placeMenuNear(u);
     this.mode = 'weapon';
+  }
+
+  // 메뉴를 인물 바로 옆에 둔다. 오른쪽에 자리가 없으면 왼쪽, 위아래는 화면 안으로
+  placeMenuNear(u) {
+    const m = this.menu;
+    const sp = this.view.screenOf(u.x, u.y);
+    const h = m.h + (m.title ? 16 : 0);
+    m.x = sp.x + 24 + 2 + m.w <= W - 2 ? sp.x + 24 + 2 : Math.max(2, sp.x - 2 - m.w);
+    m.y = Math.max(2, Math.min(H - h - 2, sp.y + 12 - h / 2));
   }
 
   updateWeapon(input) {
@@ -1215,7 +1264,7 @@ export class MapScene {
     if (this.expBar) HUD.drawExpBar(ctx, this.expBar.name, this.expBar.exp, game.frame);
     if (this.levelUp) {
       const L = this.levelUp;
-      HUD.drawLevelUp(ctx, L.uDisp, L.before, L.gains, L.shown, L.t);
+      HUD.drawLevelUp(ctx, L.uDisp, L.before, L.gains, L.shown, L.t, L.allocated);
     }
     if (this.banner) HUD.drawPhaseBanner(ctx, this.banner.text, this.banner.sub, this.banner.t, this.banner.color);
     if (this.notice) HUD.drawNotice(ctx, this.notice.lines, null, this.notice.style, avoid);
